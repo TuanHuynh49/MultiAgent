@@ -1,8 +1,8 @@
 # ==============================================================
 # MultiApiAssistant - 1-Line Windows Launcher
-# Thay YOUR_USERNAME/YOUR_REPO bang ten GitHub cua ban
 # ==============================================================
 $ErrorActionPreference = "Stop"
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $Repo = "TuanHuynh49/MultiAgent"
 $DownloadUrl = "https://github.com/$Repo/releases/latest/download/MultiApiAssistant.exe"
@@ -16,7 +16,17 @@ Get-Process -Name "MultiApiAssistant" -ErrorAction SilentlyContinue | Stop-Proce
 Start-Sleep -Milliseconds 300
 
 New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null
-Invoke-WebRequest -Uri $DownloadUrl -OutFile $ExePath -UseBasicParsing
+
+# Uu tien curl.exe (co san tren Windows 10/11, tai nhanh & on dinh hon Invoke-WebRequest)
+if (Get-Command curl.exe -ErrorAction SilentlyContinue) {
+    & curl.exe -fL --retry 3 --retry-delay 2 $DownloadUrl -o $ExePath
+    if ($LASTEXITCODE -ne 0) {
+        throw "Tai file that bai voi curl.exe (exit code $LASTEXITCODE)."
+    }
+} else {
+    $ProgressPreference = 'SilentlyContinue'
+    Invoke-WebRequest -Uri $DownloadUrl -OutFile $ExePath -UseBasicParsing
+}
 
 Write-Host "[MultiApiAssistant] Tai xong! Dang khoi dong ngam duoi khay he thong..." -ForegroundColor Green
 
